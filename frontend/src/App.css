@@ -1,0 +1,208 @@
+/* ================= RESET & BASE ================= */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Orbitron', sans-serif;
+  background: #000814;
+  color: #00f5ff;
+  overflow: hidden;
+}
+
+/* ================= GRID BACKGROUND ================= */
+.grid-bg {
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(0,255,255,0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,255,255,0.05) 1px, transparent 1px);
+  background-size: 40px 40px;
+  z-index: 0;
+  animation: gridMove 30s linear infinite;
+}
+
+@keyframes gridMove {
+  from { background-position: 0 0, 0 0; }
+  to { background-position: 0 40px, 40px 0; }
+}
+
+/* ================= MAIN LAYOUT (60/40 SPLIT) ================= */
+.jarvis-container {
+  position: relative;
+  display: grid; /* Switched from Flex to Grid */
+  grid-template-columns: 60% 40%; /* Strict 60/40 split */
+  align-items: center;
+  height: 100vh;
+  width: 100vw;
+  padding: 0 30px; /* Standard padding */
+  box-sizing: border-box;
+  z-index: 2;
+  overflow: hidden;
+}
+
+/* ================= HUD LEFT SIDE (60%) ================= */
+.hud-core {
+  /* This now occupies the first grid column (60%) */
+  justify-self: center; /* Centers the logo within that 60% */
+  position: relative;
+  width: 420px; 
+  height: 420px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* Rings Container (to keep them perfectly circular inside the 60% zone) */
+.outer-ring, .middle-ring, .inner-ring {
+  position: absolute;
+  border-radius: 50%;
+  border: 2px solid #00f5ff;
+}
+
+.outer-ring { width: 420px; height: 420px; animation: rotate 18s linear infinite; }
+.middle-ring { width: 300px; height: 300px; animation: rotate 12s linear infinite reverse; }
+.inner-ring { width: 180px; height: 180px; }
+
+/* State: Listening (Green Glow) */
+.inner-ring.listening {
+  border-color: #00ff88;
+  box-shadow: 0 0 30px #00ff88;
+  transform: scale(1.1);
+}
+
+/* State: Speaking (Audio Glow) */
+.audio-glow .outer-ring {
+  box-shadow: 0 0 50px rgba(0, 245, 255, 0.6);
+  border-width: 4px;
+}
+
+.core-text {
+  position: absolute;
+  font-size: 28px;
+  letter-spacing: 6px;
+  text-shadow: 0 0 20px rgba(0,255,255,0.8);
+  pointer-events: none;
+}
+
+/* ================= CHAT PANEL (40%) ================= */
+.chat-panel {
+  /* This occupies the second grid column (40%) */
+  width: 90%; /* Take up most of its 40% column */
+  justify-self: center; 
+  height: 80vh;
+  display: flex;
+  flex-direction: column;
+  
+  /* UI Styling */
+  padding: 25px;
+  border-radius: 24px;
+  backdrop-filter: blur(25px);
+  background: rgba(0, 20, 40, 0.6);
+  border: 1px solid rgba(0, 255, 255, 0.3);
+  box-shadow: 0 0 60px rgba(0, 255, 255, 0.15);
+  box-sizing: border-box;
+}
+
+/* ================= CHAT CONTENT ================= */
+.chat-messages {
+  flex: 1;
+  overflow-y: auto;
+  margin-bottom: 20px;
+  padding-right: 10px;
+}
+
+.chat-messages::-webkit-scrollbar { width: 4px; }
+.chat-messages::-webkit-scrollbar-thumb { background: rgba(0, 245, 255, 0.3); border-radius: 10px; }
+
+.chat-bubble {
+  padding: 12px 16px;
+  border-radius: 15px;
+  margin-bottom: 12px;
+  font-size: 0.95rem;
+  max-width: 90%;
+  word-wrap: break-word;
+  animation: fadeIn 0.3s ease;
+}
+
+.chat-bubble.user {
+  background: rgba(0, 245, 255, 0.15);
+  border-bottom-right-radius: 2px;
+  margin-left: auto;
+  border: 1px solid rgba(0, 245, 255, 0.3);
+}
+
+.chat-bubble.assistant {
+  background: rgba(255, 255, 255, 0.05);
+  border-bottom-left-radius: 2px;
+  margin-right: auto;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* ================= INPUT AREA ================= */
+.input-area {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+  margin-top: auto; /* Pushes input to bottom */
+}
+
+.input-area input {
+  flex: 1;
+  min-width: 0; /* Prevents input from pushing panel width */
+  padding: 12px;
+  background: rgba(0,0,0,0.4);
+  border: 1px solid rgba(0,255,255,0.2);
+  color: white;
+  border-radius: 10px;
+}
+
+.input-area button {
+  background: transparent;
+  border: none;
+  color: #00f5ff;
+  cursor: pointer;
+  font-size: 1.1rem;
+  padding: 5px;
+  transition: transform 0.2s, color 0.2s;
+}
+
+.input-area button:hover { color: white; transform: scale(1.1); }
+.input-area button.active { color: #ff0055; animation: pulse 1.5s infinite; }
+
+/* ================= ANIMATIONS ================= */
+@keyframes rotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes pulse {
+  0% { opacity: 1; }
+  50% { opacity: 0.5; }
+  100% { opacity: 1; }
+}
+
+/* ================= RESPONSIVE ================= */
+@media (max-width: 1000px) {
+  .jarvis-container {
+    grid-template-columns: 1fr; /* Stack vertically */
+    grid-template-rows: 1fr 1fr;
+    padding: 10px;
+  }
+  
+  .hud-core {
+    width: 300px;
+    height: 300px;
+  }
+  
+  .outer-ring { width: 300px; height: 300px; }
+  .middle-ring { width: 220px; height: 220px; }
+  .inner-ring { width: 140px; height: 140px; }
+}
